@@ -24,6 +24,16 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  precheckGrades: (grades) =>
+    request("/grades/precheck", {
+      method: "POST",
+      body: JSON.stringify({ grades }),
+    }),
+  createGradesBatch: (grades) =>
+    request("/grades/batch", {
+      method: "POST",
+      body: JSON.stringify({ grades }),
+    }),
   updateGrade: (id, payload) =>
     request(`/grades/${id}`, {
       method: "PUT",

@@ -1,5 +1,6 @@
 from ..extensions import db
 from ..models import Grade, Student
+from ..utils.validation import precheck_batch
 from .gpa import calculate_summary
 
 
@@ -73,3 +74,32 @@ def get_transcript(student_no):
         "summary": calculate_summary(grades),
         "grades": [grade.to_dict() for grade in grades],
     }
+
+
+def precheck_grades(grade_items):
+    existing_grades = Grade.query.all()
+    return precheck_batch(grade_items, existing_grades)
+
+
+def create_grades_batch(grade_items):
+    created = []
+    for item in grade_items:
+        student = get_or_create_student(
+            item["studentNo"],
+            item["studentName"],
+            item.get("major", ""),
+            item.get("className", ""),
+        )
+        grade = Grade(
+            student=student,
+            course_code=item["courseCode"],
+            course_name=item["courseName"],
+            credit=float(item["credit"]),
+            score=float(item["score"]),
+            semester=item["semester"],
+            teacher=item["teacher"],
+        )
+        db.session.add(grade)
+        created.append(grade)
+    db.session.commit()
+    return created
